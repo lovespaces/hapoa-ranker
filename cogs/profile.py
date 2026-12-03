@@ -6,6 +6,8 @@ from discord import app_commands
 from utils.get_user import GetUser, GetUserWithoutCreation, GetUserWithMCID
 from utils.get_rank import GetRank, GetRanks
 from utils.get_count import RanksCount
+from utils.modify_points import AddPoints
+from utils.apply_rank_role import ApplyRankRole
 
 from utils.types.log import LogType
 
@@ -59,6 +61,27 @@ class ProfileCmd(commands.Cog):
                         "❗ 選択したプレイヤーの情報が取得できませんでした。\nデータベースに登録されていません。"
                     )
                     return
+
+        # --- ランク同期 (自分のプロフィールを表示したときだけ) ---
+        # 外部 (Minecraftプラグイン等) が points だけを変更し rank_id に触らない前提で、
+        # 表示前に AddPoints(id, 0) でランクを再計算し、変わっていればロールも付け替える。
+        # 他人のプロフィール表示では同期しない (副作用を持たせない)。
+        # 新規作成直後のユーザーは外部からポイントが付く余地がないため対象外。
+        rank_synced = False
+        role_error: str | None = None
+        if (
+            user.id == interaction.user.id
+            and not new_user
+            and isinstance(interaction.user, discord.Member)
+        ):
+            synced_user = AddPoints(user.id, 0)
+            if synced_user.rank_id != user.rank_id:
+                role_error = await ApplyRankRole(
+                    interaction.user, user.rank_id, synced_user.rank_id, interaction.guild
+                )
+                rank_synced = role_error is None
+            user = synced_user
+
         rank_count = RanksCount()
         is_highest = False
         is_fourth = False
@@ -88,6 +111,14 @@ class ProfileCmd(commands.Cog):
                 is_fourth=is_fourth,
             )
         )
+        if rank_synced:
+            container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+            container.add_item(discord.ui.TextDisplay("✨ ランクが更新され、ロールを同期しました。"))
+        if role_error is not None:
+            container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
+            container.add_item(
+                discord.ui.TextDisplay(f"❗ ランクのロール同期に失敗しました。\n```{role_error}```")
+            )
         if new_user:
             container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
             container.add_item(Nofitication(log=LogType.NEWUSER))
