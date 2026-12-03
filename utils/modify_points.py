@@ -11,7 +11,7 @@ def AddPoints(userid: int, points: int) -> UsersSc:
     GetUser(userid)
 
     with get_session() as session:
-        query = select(Users).where(Users.id == userid)
+        query = select(Users).where(Users.id == userid).with_for_update()
         user = session.execute(query).scalar()
         if user is None:
             raise ValueError("User was not found.")
