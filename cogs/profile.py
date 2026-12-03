@@ -7,7 +7,7 @@ from utils.get_user import GetUser, GetUserWithoutCreation, GetUserWithMCID
 from utils.get_rank import GetRank, GetRanks
 from utils.get_count import RanksCount
 from utils.modify_points import AddPoints
-from utils.apply_rank_role import ApplyRankRole
+from utils.apply_rank_roles import ApplyRankRole
 
 from utils.types.log import LogType
 

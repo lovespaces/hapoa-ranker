@@ -8,7 +8,7 @@ from discord import app_commands
 from utils.get_user import GetUser, GetUserWithMCID, GetUserWithoutCreation
 from utils.get_all_users import GetAllUsers
 from utils.modify_points import AddPoints
-from utils.apply_rank_role import ApplyRankRole
+from utils.apply_rank_roles import ApplyRankRole
 
 from utils.types.log import LogType
 
