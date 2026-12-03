@@ -3,7 +3,6 @@ from discord.ext import commands
 from discord.ext.commands import Context, Greedy
 from typing import Literal, Optional
 from dotenv import load_dotenv
-from server import server_thread
 import os
 import sys
 
@@ -75,5 +74,4 @@ async def sync(
     await ctx.send(f"Synced the tree to {ret}/{len(guilds)}.")
 
 
-server_thread()
 bot.run(TOKEN)
