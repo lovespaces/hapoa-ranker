@@ -9,7 +9,7 @@ idna
 multidict
 pillow
 propcache
-psycopg2
+psycopg2-binary
 python-dotenv
 SQLAlchemy
 typing_extensions
