@@ -2,3 +2,6 @@
 __pycache__
 .vscode
 pyproject.toml
+venv/
+.venv/
+env/
