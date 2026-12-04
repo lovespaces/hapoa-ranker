@@ -29,8 +29,8 @@ class SetCmd(commands.Cog):
     @app_commands.command(name="set", description="プレイヤーの登録／MCIDの設定／BEかどうかの設定")
     @app_commands.describe(
         selector="プレイヤーを選ばない場合は自分が対象になります",
-        mcid="他メンバーと同じMCIDの設定はできません",
-        is_bedrock="BE勢の場合はTrue",
+        mcid="他メンバーと同じMCIDの設定はできません (入力しない場合は変更されません)",
+        is_bedrock="BE勢の場合はTrue (選ばない場合は変更されません)",
     )
     @app_commands.guild_only()
     async def set_(
@@ -38,7 +38,7 @@ class SetCmd(commands.Cog):
         interaction: discord.Interaction,
         selector: discord.User | discord.Member | None = None,
         mcid: str | None = None,
-        is_bedrock: bool = False,
+        is_bedrock: bool | None = None,
     ):
         if selector is None:
             selector = interaction.user
@@ -74,7 +74,7 @@ class SetCmd(commands.Cog):
         if is_new:
             container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
             container.add_item(Nofitication(log=LogType.NEWUSER))
-        else:
+        elif mcid is not None:
             container.add_item(discord.ui.Separator(spacing=discord.SeparatorSpacing.small))
             container.add_item(Nofitication(log=LogType.CHANGED_MCID))
         view.add_item(container)

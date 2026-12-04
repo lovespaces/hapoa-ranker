@@ -7,13 +7,14 @@ from sqlalchemy.exc import IntegrityError
 BEDROCK_PREFIX = "BE_"
 
 
-def SetProfile(userid: int, mcid: str | None, is_bedrock: bool = False) -> tuple[bool, UsersSc]:
-    was_valid = True
+def SetProfile(userid: int, mcid: str | None, is_bedrock: bool | None = None) -> tuple[bool, UsersSc]:
+    """プロフィールを部分更新する。
 
-    # BE勢は game_username に "BE_" を付けて登録する (既に付いていたら二重に付けない)
-    # 重複チェック (IntegrityError 時の検索) も同じ値で引けるよう、DBアクセスの前に寄せる
-    if is_bedrock and mcid is not None and not mcid.startswith(BEDROCK_PREFIX):
-        mcid = f"{BEDROCK_PREFIX}{mcid}"
+    None の引数は「変更しない」という意味に統一する:
+    - mcid=None      -> game_username は既存のまま
+    - is_bedrock=None -> is_bedrock は既存のまま
+    """
+    was_valid = True
 
     with get_session() as session:
         try:
@@ -22,8 +23,18 @@ def SetProfile(userid: int, mcid: str | None, is_bedrock: bool = False) -> tuple
                 user = session.execute(query).scalar()
                 if user is None:
                     raise ValueError("User was not found")
-                user.game_username = mcid
-                user.is_bedrock = is_bedrock
+
+                # prefix 判定は「更新後の is_bedrock」で行う
+                effective_bedrock = user.is_bedrock if is_bedrock is None else is_bedrock
+
+                if mcid is not None:
+                    # BE勢は game_username に "BE_" を付けて登録する (既に付いていたら二重に付けない)
+                    if effective_bedrock and not mcid.startswith(BEDROCK_PREFIX):
+                        mcid = f"{BEDROCK_PREFIX}{mcid}"
+                    user.game_username = mcid
+
+                if is_bedrock is not None:
+                    user.is_bedrock = is_bedrock
         except IntegrityError:
             was_valid = False
             user = session.execute(select(Users).where(Users.game_username == mcid)).scalar()
