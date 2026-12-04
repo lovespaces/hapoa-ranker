@@ -72,6 +72,7 @@ class ProfileCmd(commands.Cog):
         if (
             user.id == interaction.user.id
             and not new_user
+            and not (user.rank_id == -1 and user.points == 0) 
             and isinstance(interaction.user, discord.Member)
         ):
             synced_user = AddPoints(user.id, 0)

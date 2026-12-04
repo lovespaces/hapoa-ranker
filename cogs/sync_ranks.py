@@ -96,7 +96,8 @@ class SyncRanksCmd(commands.Cog):
                 return "❗ 対象プレイヤーがサーバーにいません"
             member = selector
             old_user, _ = GetUser(selector.id)
-
+        if old_user.rank_id == -1 and old_user.points == 0:
+            return f"{member.mention} は未参加のため同期対象外です"
         new_user = AddPoints(old_user.id, 0)
         if old_user.rank_id == new_user.rank_id:
             return f"{member.mention} のランクに変更はありませんでした (points: {new_user.points})"
@@ -122,6 +123,8 @@ class SyncRanksCmd(commands.Cog):
                 old_user = GetUserWithoutCreation(user.id)
                 if old_user is None:
                     continue
+                if old_user.rank_id == -1 and old_user.points == 0:   # ← ここから
+                    continue  # 未参加ユーザーは同期対象外 
                 new_user = AddPoints(old_user.id, 0)
                 if old_user.rank_id == new_user.rank_id:
                     continue
