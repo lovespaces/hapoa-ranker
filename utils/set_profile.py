@@ -4,9 +4,16 @@ from utils.db.schemas import UsersSc
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+BEDROCK_PREFIX = "BE_"
+
 
 def SetProfile(userid: int, mcid: str | None, is_bedrock: bool = False) -> tuple[bool, UsersSc]:
     was_valid = True
+
+    # BE勢は game_username に "BE_" を付けて登録する (既に付いていたら二重に付けない)
+    # 重複チェック (IntegrityError 時の検索) も同じ値で引けるよう、DBアクセスの前に寄せる
+    if is_bedrock and mcid is not None and not mcid.startswith(BEDROCK_PREFIX):
+        mcid = f"{BEDROCK_PREFIX}{mcid}"
 
     with get_session() as session:
         try:
